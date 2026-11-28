@@ -91,9 +91,3 @@ print(data)
 with open(f"day{foldername}.py", "w") as f:
     f.write(payload)
 print(f"Python file: created template")
-
-# symlink the helper directory
-try:
-    os.symlink("../../helper", "helper")
-except:
-    print("WARN: Could not symlink the helper library")
