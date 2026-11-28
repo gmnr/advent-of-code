@@ -83,7 +83,9 @@ __license__ = "GPL"
 
 import helper.advent as aoc
 
-data = aoc.read_input(locals())
+test = """"""
+
+data = aoc.read_input()
 print(data)
 '''
 

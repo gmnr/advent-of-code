@@ -10,19 +10,19 @@ __license__ = "GPL"
 
 import re
 import operator
-from itertools import chain
+from itertools import chain, count
 from collections import deque
 from heapq import heappop, heappush
+from pathlib import Path
 
 
 # input
-def read_input(caller_scope, parser=str, sep="\n", src="input") -> tuple:
-    """Get input from file or variable and return a tuple based on a parser function"""
-    test = caller_scope.get("test", False)
-    if test:
-        return tuple(map(parser, test.rstrip().split(sep)))
-    if src == "input":
-        text = open("input.txt").read()
+def read_input(parser=str, sep="\n") -> tuple:
+    """Split the puzzle input on `sep` and apply `parser` to every piece."""
+    import __main__
+
+    test = getattr(__main__, "test", None)
+    text = test if test else Path("input.txt").read_text()
     return tuple(map(parser, text.rstrip().split(sep)))
 
 
@@ -101,7 +101,7 @@ def neighbors(coord, n=4):
     elif n == 9:
         nb = ((1, 1), (1, -1), (-1, 1), (-1, -1), (0, 0)) + nb
     else:
-        return False
+        raise ValueError(f"n must be 4, 8 or 9, not {n}")
     yield from ((x + dx, y + dy) for dx, dy in nb)
 
 
@@ -127,8 +127,8 @@ def mapl(function, *sequences) -> list:
 
 
 # path finding
-def bfs_search(start, end, grid, move_fn) -> int:
-    """Breadth-first search, returns the number of steps to reach goal or 0 if there is no solution"""
+def bfs_search(start, end, grid, move_fn) -> int | None:
+    """Breadth-first search, returns the number of steps to reach goal or None if there is no solution"""
     frontier = deque([(start, 0)])
     explored = set([start])
 
@@ -138,15 +138,24 @@ def bfs_search(start, end, grid, move_fn) -> int:
         if current == end:
             return steps
 
-        for next in move_fn(current):
-            if next not in explored and next in grid:
-                frontier.append((next, steps + 1))
-                explored.add(next)
-    return 0
+        for nxt in move_fn(current):
+            if nxt not in explored and nxt in grid:
+                frontier.append((nxt, steps + 1))
+                explored.add(nxt)
+    return None
 
 
 def astar_search(start, end, move_fn, h_fn, cost_fn=lambda *_: 1):
-    frontier = [(h_fn(start, end), start)]
+    """A* search: the path from start to end as a list of steps, or None.
+
+    A step counts as the goal when it equals `end` OR when h_fn(step, end) == 0,
+    so h_fn can encode goals that only match part of the state (2016/24).
+    Because of that, a constant-zero heuristic stops at `start`: for Dijkstra
+    pass a heuristic that is 0 only at the goal.
+    """
+    # the counter breaks ties on f, so steps never get compared with each other
+    tie = count()
+    frontier = [(h_fn(start, end), next(tie), start)]
     previous = {start: None}
     path_cost = {start: 0}
 
@@ -159,7 +168,7 @@ def astar_search(start, end, move_fn, h_fn, cost_fn=lambda *_: 1):
         return path[::-1]
 
     while frontier:
-        f, step = heappop(frontier)
+        f, _, step = heappop(frontier)
 
         if h_fn(step, end) == 0 or step == end:
             return build_path(step)
@@ -172,6 +181,6 @@ def astar_search(start, end, move_fn, h_fn, cost_fn=lambda *_: 1):
             if next_step not in path_cost or g < path_cost[next_step]:
                 path_cost[next_step] = g
                 previous[next_step] = step
-                heappush(frontier, (g + h_fn(next_step, end), next_step))
+                heappush(frontier, (g + h_fn(next_step, end), next(tie), next_step))
 
     return None
