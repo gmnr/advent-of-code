@@ -13,7 +13,7 @@ from collections import defaultdict
 from helper import advent as aoc
 import math
 
-data = aoc.read_input(locals())
+data = aoc.read_input()
 
 reactions = {}
 
