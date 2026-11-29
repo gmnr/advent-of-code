@@ -9,7 +9,7 @@ __author__ = "gmnr"
 __license__ = "GPL"
 
 
-import helper.advent as aoc
+import utilities.advent as aoc
 import heapq
 
 data = aoc.read_input()

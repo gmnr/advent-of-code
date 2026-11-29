@@ -9,7 +9,7 @@ __author__ = "gmnr"
 __license__ = "GPL"
 
 
-from helper.intcode import Intcode
+from utilities.intcode import Intcode
 from itertools import permutations
 
 with open("input.txt", "r") as f:

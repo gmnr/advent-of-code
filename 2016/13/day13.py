@@ -9,7 +9,7 @@ __author__ = "gmnr"
 __license__ = "GPL"
 
 
-from helper import advent as aoc
+from utilities import advent as aoc
 
 salt = aoc.read_input(parser=int)[0]
 start, target = (1, 1), (31, 39)

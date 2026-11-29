@@ -10,7 +10,7 @@ __license__ = "GPL"
 
 
 from collections import defaultdict
-import helper.advent as aoc
+import utilities.advent as aoc
 
 data = aoc.read_input()
 

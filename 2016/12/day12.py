@@ -9,7 +9,7 @@ __author__ = "gmnr"
 __license__ = "GPL"
 
 
-from helper import advent as aoc
+from utilities import advent as aoc
 
 data = aoc.read_input()
 

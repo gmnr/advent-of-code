@@ -15,9 +15,14 @@ from pathlib import Path
 
 import requests
 
-UTILS = Path(__file__).resolve().parent
-ROOT = UTILS.parent
+UTILITIES = Path(__file__).resolve().parent
+ROOT = UTILITIES.parent
+COOKIE = UTILITIES / ".cookie"
 TIMEOUT = 15
+
+
+class InputNotAvailable(Exception):
+    """The input could not be downloaded: the message says why."""
 
 
 def template(year, day):
@@ -32,7 +37,7 @@ __author__ = "gmnr"
 __license__ = "GPL"
 
 
-import helper.advent as aoc
+from utilities import advent as aoc
 
 test = """"""
 
@@ -42,24 +47,25 @@ print(data)
 
 
 def download(year, day):
-    """The input text, or exit with the reason it is not available."""
-    cookie_file = UTILS / ".cookie"
-    if not cookie_file.exists():
-        sys.exit(
-            f"Missing {cookie_file}: put your adventofcode.com session cookie there"
+    """The input text for `year`/`day`, or InputNotAvailable with the reason."""
+    if not COOKIE.exists():
+        raise InputNotAvailable(
+            f"Missing {COOKIE}: put your adventofcode.com session cookie there"
         )
 
     url = f"https://adventofcode.com/{year}/day/{day}/input"
     try:
         r = requests.get(
-            url, cookies={"session": cookie_file.read_text().strip()}, timeout=TIMEOUT
+            url, cookies={"session": COOKIE.read_text().strip()}, timeout=TIMEOUT
         )
     except requests.RequestException as e:
-        sys.exit(f"Could not reach adventofcode.com: {e}")
+        raise InputNotAvailable(f"Could not reach adventofcode.com: {e}") from e
 
+    # before the unlock (06:00 in Italy) or with an expired cookie the site answers
+    # with an error page: never return it as the input
     if r.status_code != 200:
-        reason = " ".join(r.text.split())[:120]
-        sys.exit(
+        reason = " ".join(r.text.split())[:120]  # one line: advent.sh shows the last
+        raise InputNotAvailable(
             f"Input for {year}/{day:02d} not available ({r.status_code}): {reason}"
         )
     return r.text
@@ -82,7 +88,10 @@ def main():
     if input_file.exists():
         print(f"Input already downloaded in {year}/{day:02d}")
     else:
-        text = download(year, day)
+        try:
+            text = download(year, day)
+        except InputNotAvailable as e:
+            sys.exit(str(e))
         folder.mkdir(parents=True, exist_ok=True)
         input_file.write_text(text)
         print(f"Data fetched: input.txt written in {year}/{day:02d}")

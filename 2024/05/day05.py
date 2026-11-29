@@ -11,7 +11,7 @@ __license__ = "GPL"
 
 from collections import defaultdict
 import math
-import helper.advent as aoc
+import utilities.advent as aoc
 
 
 rules, updates = aoc.read_input(sep="\n\n")

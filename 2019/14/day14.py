@@ -10,7 +10,7 @@ __license__ = "GPL"
 
 
 from collections import defaultdict
-from helper import advent as aoc
+from utilities import advent as aoc
 import math
 
 data = aoc.read_input()

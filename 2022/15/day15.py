@@ -9,7 +9,7 @@ __author__ = "gmnr"
 __license__ = "GPL"
 
 
-import helper.advent as aoc
+import utilities.advent as aoc
 
 scan = [[(sx, sy), (bx, by)] for sx, sy, bx, by in aoc.read_input(parser=aoc.ints)]
 beacons = set([x[1] for x in scan])

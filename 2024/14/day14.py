@@ -9,7 +9,7 @@ __author__ = "gmnr"
 __license__ = "GPL"
 
 
-import helper.advent as aoc
+import utilities.advent as aoc
 
 data = aoc.read_input(parser=aoc.ints)
 

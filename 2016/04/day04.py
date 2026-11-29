@@ -9,7 +9,7 @@ __author__ = "gmnr"
 __license__ = "GPL"
 
 
-from helper import advent as aoc
+from utilities import advent as aoc
 from collections import Counter
 from string import ascii_lowercase as ascii
 import re

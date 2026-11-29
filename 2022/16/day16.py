@@ -9,7 +9,7 @@ __author__ = "gmnr"
 __license__ = "GPL"
 
 
-import helper.advent as aoc
+import utilities.advent as aoc
 import re
 
 test = """Valve AA has flow rate=0; tunnels lead to valves DD, II, BB

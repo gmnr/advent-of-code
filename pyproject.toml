@@ -13,11 +13,11 @@ dependencies = [
 venvPath = "."
 venv = ".venv"
 
-# install the repo itself (editable) so `import helper` works from every day folder
+# install the repo itself (editable) so `import utilities` works from every day folder
 [build-system]
 requires = ["uv_build>=0.13,<0.14"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
-module-name = "helper"
+module-name = "utilities"
 module-root = ""  # helper/ sits at the repo root, not under src/

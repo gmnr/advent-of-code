@@ -9,7 +9,7 @@ __author__ = "gmnr"
 __license__ = "GPL"
 
 
-from helper import advent
+from utilities import advent
 
 signal = advent.read_input()[0]
 
