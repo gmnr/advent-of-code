@@ -38,7 +38,7 @@ def sum_plants(curr):
 curr = init_state
 prev_sum = sum_plants(init_state)
 diffs = []
-num_iters = 1000
+num_iters = 1_000
 for i in range(num_iters):
     if i == 20:
         print(sum_plants(curr))
@@ -56,5 +56,5 @@ for i in range(num_iters):
     prev_sum = currsum
 
 last100diff = sum(diffs) // len(diffs)
-total = (50000000000 - num_iters) * last100diff + sum_plants(curr)
+total = (50_000_000_000 - num_iters) * last100diff + sum_plants(curr)
 print(total)
