@@ -3,9 +3,6 @@
 
 """
 Download every missing input.txt, for all the years of advent-of-code or the given ones.
-
-Usage: bulk_download.py [YEAR ...]
-Existing inputs are kept, so it is safe to re-run. Uses the same .cookie as get_input.py.
 """
 
 __author__ = "gmnr"
@@ -19,7 +16,7 @@ from datetime import date
 from utilities.get_input import ROOT, InputNotAvailable, download
 
 FIRST_YEAR = 2015
-DELAY = 2  # seconds between requests: the site asks automated tools to throttle
+DELAY = 2
 
 
 def days_in(year):
@@ -52,7 +49,6 @@ def main():
             try:
                 text = download(year, day)
             except InputNotAvailable as e:
-                # a bad cookie fails every request: stop instead of hammering the site
                 sys.exit(f"{e}\nStopped after {fetched} downloads.")
 
             input_file.parent.mkdir(parents=True, exist_ok=True)
