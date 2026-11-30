@@ -22,7 +22,7 @@ TIMEOUT = 15
 
 
 class InputNotAvailable(Exception):
-    """The input could not be downloaded: the message says why."""
+    """The input could not be downloaded"""
 
 
 def template(year, day):
@@ -61,10 +61,8 @@ def download(year, day):
     except requests.RequestException as e:
         raise InputNotAvailable(f"Could not reach adventofcode.com: {e}") from e
 
-    # before the unlock (06:00 in Italy) or with an expired cookie the site answers
-    # with an error page: never return it as the input
     if r.status_code != 200:
-        reason = " ".join(r.text.split())[:120]  # one line: advent.sh shows the last
+        reason = " ".join(r.text.split())[:120]
         raise InputNotAvailable(
             f"Input for {year}/{day:02d} not available ({r.status_code}): {reason}"
         )
