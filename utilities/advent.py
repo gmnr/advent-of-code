@@ -21,9 +21,9 @@ def read_input(parser=str, sep="\n") -> tuple:
     """Split the puzzle input on `sep` and apply `parser` to every piece."""
     import __main__
 
-    test = getattr(__main__, "test", None)
-    text = test if test else Path("input.txt").read_text()
-    return tuple(map(parser, text.rstrip().split(sep)))
+    test_case = getattr(__main__, "test", None)
+    input = test_case if test_case else Path("input.txt").read_text()
+    return tuple(parser(x) for x in input.rstrip().split(sep))
 
 
 # atomic operations
@@ -46,16 +46,6 @@ def minmax(numbers) -> tuple:
 def first(iterable, default=None):
     """Return first item in iterable, or default."""
     return next(iter(iterable), default)
-
-
-def add_tuples(a, b) -> tuple:
-    """Sum two tuples together"""
-    return mapt(operator.add, a, b)
-
-
-def sub_tuples(a, b) -> tuple:
-    """Subtract two tuples together"""
-    return mapt(operator.sub, a, b)
 
 
 flatten = chain.from_iterable
@@ -119,11 +109,6 @@ def euclidean_dist(a, b) -> float:
 def mapt(function, *sequences) -> tuple:
     """`map`, with the result as a tuple."""
     return tuple(map(function, *sequences))
-
-
-def mapl(function, *sequences) -> list:
-    """`map`, with the result as a list."""
-    return list(map(function, *sequences))
 
 
 # path finding
