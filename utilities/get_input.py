@@ -10,6 +10,7 @@ __license__ = "GPL"
 
 
 import sys
+import subprocess
 from datetime import date
 from pathlib import Path
 
@@ -37,13 +38,22 @@ __author__ = "gmnr"
 __license__ = "GPL"
 
 
-from utilities import advent as aoc
+from utilities import performance, advent as aoc
 
 test = """"""
 
 data = aoc.read_input()
 print(data)
+
+
+performance.report()
 '''
+
+
+def open_page(year, day):
+    """Open the puzzle page for `year`/`day` in the default browser."""
+    url = f"https://adventofcode.com/{year}/day/{day}"
+    subprocess.run(["open", url], check=False)
 
 
 def download(year, day):
@@ -97,6 +107,8 @@ def main():
     if not solution.exists():
         solution.write_text(template(year, day))
         print(f"Python file: created template day{day:02d}.py")
+
+    open_page(year, day)
 
 
 if __name__ == "__main__":
