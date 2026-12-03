@@ -9,7 +9,7 @@ __author__ = "gmnr"
 __license__ = "GPL"
 
 
-from utilities import advent as aoc
+from utilities import performance, advent as aoc
 from collections import Counter
 from itertools import cycle
 
@@ -46,3 +46,4 @@ while True:
     if available == {}:
         break
 print(cnt)
+performance.report()

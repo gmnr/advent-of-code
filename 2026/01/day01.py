@@ -9,7 +9,7 @@ __author__ = "gmnr"
 __license__ = "GPL"
 
 
-from utilities import advent as aoc
+from utilities import performance, advent as aoc
 from collections import Counter
 from math import prod
 
@@ -21,3 +21,4 @@ print(prod(int(x[0]) for x in most_common[:3]))
 
 # pt 2
 print(prod(int(x[0]) for x in most_common[-3:]))
+performance.report()
