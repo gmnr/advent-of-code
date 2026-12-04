@@ -10,7 +10,8 @@ dependencies = [
 ]
 
 [project.scripts]
-answers = "utilities.get_answers:main"
+cache = "utilities.get_answers:main"
+summary = "utilities.summary:main"
 
 [build-system]
 requires = ["uv_build>=0.13,<0.14"]
