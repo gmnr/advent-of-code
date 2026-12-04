@@ -11,35 +11,25 @@ __license__ = "GPL"
 
 import sys
 import time
-from datetime import date
 
-from utilities.get_input import ROOT, InputNotAvailable, download
-
-FIRST_YEAR = 2015
-DELAY = 2
-
-
-def days_in(year):
-    """Puzzles in an event: 25 until 2024, 12 from 2025."""
-    return 25 if year < 2025 else 12
-
-
-def released(year, today):
-    """How many puzzles of `year` are out by `today`."""
-    if year < today.year:
-        return days_in(year)
-    if year == today.year and today.month == 12:
-        return min(today.day, days_in(year))
-    return 0
+from utilities.get_input import InputNotAvailable, download
+from utilities.helper import (
+    DELAY,
+    FIRST_YEAR,
+    ROOT,
+    aoc_now,
+    latest_year,
+    unlocked_days,
+)
 
 
 def main():
-    today = date.today()
-    years = [int(y) for y in sys.argv[1:]] or range(FIRST_YEAR, today.year + 1)
+    now = aoc_now()
+    years = [int(y) for y in sys.argv[1:]] or range(FIRST_YEAR, latest_year(now) + 1)
 
     fetched = 0
     for year in years:
-        for day in range(1, released(year, today) + 1):
+        for day in range(1, unlocked_days(year, now) + 1):
             input_file = ROOT / str(year) / f"{day:02d}" / "input.txt"
             if input_file.exists():
                 continue

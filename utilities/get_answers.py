@@ -9,34 +9,26 @@ __author__ = "gmnr"
 __license__ = "GPL"
 
 
-import re
 import sys
 import time
-import argparse
 import html
 import json
 import requests
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
 
-# requests constants
-DELAY = 3
-TIMEOUT = 15
-USER_AGENT = "gmnr aoc solutions cache (https://github.com/gmnr)"
-
-# path constants
-UTILS = Path(__file__).resolve().parent
-CACHE = UTILS / ".aoc_solutions.json"
-COOKIE = UTILS / ".cookie"
-
-# problem constants
-FIRST_YEAR = 2015
-AOC_TZ = timezone(timedelta(hours=-5))
-
-# regex constants
-ANSWER_RE = re.compile(r"Your puzzle answer was\s*<code>(.*?)</code>", re.S)
-COMPLETE_RE = re.compile(r"Both parts of this puzzle are complete", re.I)
-LOGGED_OUT_RE = re.compile(r"please identify yourself", re.I)
+from utilities.helper import (
+    ANSWER_RE,
+    CACHE,
+    COMPLETE_RE,
+    COOKIE,
+    DELAY,
+    LOGGED_OUT_RE,
+    TIMEOUT,
+    USER_AGENT,
+    aoc_now,
+    parse_args,
+    puzzle_url,
+    selected_problems,
+)
 
 
 class FetchError(Exception):
@@ -45,42 +37,6 @@ class FetchError(Exception):
 
 class SessionExpired(Exception):
     """The cookie is missing or no longer valid: stop everything."""
-
-
-def parse_args():
-    """Parse arguments"""
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("years", nargs="*", type=int, help="years to update (default: all)")
-    p.add_argument(
-        "-c", "--current", action="store_true", help="only update the current AoC year"
-    )
-    p.add_argument("-d", "--day", type=int, help="only update this day")
-    args = p.parse_args()
-    if args.day is not None and not 1 <= args.day <= 25:
-        p.error("--day must be between 1 and 25")
-    if any(y < FIRST_YEAR for y in args.years):
-        p.error(f"years must be {FIRST_YEAR} or later")
-    return args
-
-
-def latest_year(now):
-    """The most recent AoC event (in January, that's last December's)."""
-    return now.year if now.month == 12 else now.year - 1
-
-
-def days_in_year(year):
-    """How many problems are in a given year?"""
-    return 25 if year <= 2024 else 12
-
-
-def unlocked_days(year, now):
-    """How many puzzles of `year` are available"""
-    total = days_in_year(year)
-    if year < now.year:
-        return total
-    if year > now.year or now.month < 12:
-        return 0
-    return min(now.day, total)
 
 
 def load_cache(path):
@@ -114,7 +70,7 @@ def make_session():
 
 def fetch_page(session, year, day):
     """The HTML of the puzzle page for `year`/`day`."""
-    url = f"https://adventofcode.com/{year}/day/{day}"
+    url = puzzle_url(year, day)
     try:
         r = session.get(url, timeout=TIMEOUT)
     except requests.RequestException as e:
@@ -151,22 +107,12 @@ def print_row(year, day, entry):
 
 
 def main():
-    args = parse_args()
-    now = datetime.now(AOC_TZ)
-    if args.current:
-        years = [latest_year(now)]
-    elif args.years:
-        years = args.years
-    else:
-        years = range(FIRST_YEAR, latest_year(now) + 1)
-
+    args = parse_args(__doc__, verb="update")
     cache = load_cache(CACHE)
     problems = [
         (y, d)
-        for y in years
-        for d in range(1, unlocked_days(y, now) + 1)
-        if args.day in (None, d)
-        and not cache.get(str(y), {}).get(f"{d:02d}", {}).get("complete")
+        for y, d in selected_problems(args, aoc_now())
+        if not cache.get(str(y), {}).get(f"{d:02d}", {}).get("complete")
     ]
     if not problems:
         print("Nothing to update.")
