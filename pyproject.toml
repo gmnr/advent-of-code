@@ -9,11 +9,13 @@ dependencies = [
     "requests>=2.34.2",
 ]
 
-# install the repo itself (editable) so `import utilities` works from every day folder
+[project.scripts]
+answers = "utilities.get_answers:main"
+
 [build-system]
 requires = ["uv_build>=0.13,<0.14"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
 module-name = "utilities"
-module-root = ""  # utilities/ sits at the repo root, not under src/
+module-root = ""  
