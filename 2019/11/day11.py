@@ -10,6 +10,7 @@ __license__ = "GPL"
 
 
 from collections import defaultdict
+from utilities import advent as aoc
 from utilities.intcode import Intcode
 
 with open("input.txt", "r") as f:
@@ -63,14 +64,14 @@ print(len(grid))
 
 # pt2
 grid = run_robot(1)
-x_coords = [x for x, y in grid.keys()]
-y_coords = [y for x, y in grid.keys()]
+white = [pos for pos, color in grid.items() if color == 1]
+x_coords = [x for x, y in white]
+y_coords = [y for x, y in white]
 
 min_x, max_x = min(x_coords), max(x_coords)
 min_y, max_y = min(y_coords), max(y_coords)
 
-for y in range(max_y, min_y - 1, -1):
-    row = ""
-    for x in range(min_x, max_x + 1):
-        row += "#" if grid[(x, y)] == 1 else " "
-    print(row)
+rows = [
+    [grid[(x, y)] for x in range(min_x, max_x + 1)] for y in range(max_y, min_y - 1, -1)
+]
+print(aoc.ocr(rows, check=1))

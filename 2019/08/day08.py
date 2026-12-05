@@ -9,8 +9,7 @@ __author__ = "gmnr"
 __license__ = "GPL"
 
 
-from matplotlib import pyplot as plt
-
+from utilities import advent as aoc
 
 with open("input.txt", "r") as f:
     data = f.read().strip()
@@ -100,9 +99,5 @@ min_pic = pic.layers[
 print(min_pic.productValues(1, 2))
 
 complete_pic = pic.compose()
-print(complete_pic)
-
-# get the message and use matplotlib only on supported devices
 message = complete_pic.decompose()
-plt.imshow(message)
-plt.show()
+print(aoc.ocr(message, check=1))
