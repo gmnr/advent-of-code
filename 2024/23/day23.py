@@ -10,17 +10,13 @@ __license__ = "GPL"
 
 
 import utilities.advent as aoc
-import networkx as nx
 from collections import defaultdict
 from itertools import combinations
 
 data = aoc.read_input()
-graph = nx.Graph()
-
 conn = defaultdict(set)
 for l in data:
     c1, c2 = l.split("-")
-    graph.add_edge(c1, c2)
     conn[c1].add(c2)
     conn[c2].add(c1)
 
@@ -32,6 +28,18 @@ for a, b, c in combinations(conn.keys(), 3):
             res += 1
 print(res)
 
+
 # pt 2
-largest_subgraph = max(list(nx.find_cliques(graph)), key=len)
+def cliques(r, p, x):
+    if not p and not x:
+        yield r
+        return
+    pivot = max(p | x, key=lambda v: len(conn[v] & p))
+    for v in list(p - conn[pivot]):
+        yield from cliques(r | {v}, p & conn[v], x & conn[v])
+        p.remove(v)
+        x.add(v)
+
+
+largest_subgraph = max(cliques(set(), set(conn), set()), key=len)
 print(",".join(sorted(largest_subgraph)))

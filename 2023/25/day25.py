@@ -10,22 +10,45 @@ __license__ = "GPL"
 
 
 import utilities.advent as aoc
-from itertools import combinations
-import networkx as nx
+from collections import defaultdict, deque
 
 data = aoc.read_input()
 
-graph = nx.Graph()
+graph = defaultdict(set)
 
 for line in data:
     parent, children = line.split(": ")
-    children = children.split()
-    for c in children:
-        graph.add_edge(parent, c, capacity=1)
+    for c in children.split():
+        graph[parent].add(c)
+        graph[c].add(parent)
 
-for vert1, vert2 in combinations(list(graph.nodes), 2):
-    nodes_removed, resulting_graphs = nx.minimum_cut(graph, vert1, vert2)
-    if nodes_removed == 3:
-        graph1, graph2 = resulting_graphs[0], resulting_graphs[1]
-        print(len(graph1) * len(graph2))
+
+def min_cut(graph, source, sink, limit=3):
+    flow = defaultdict(int)
+    for paths in range(limit + 1):
+        prev = {source: None}
+        queue = deque([source])
+        while queue and sink not in prev:
+            u = queue.popleft()
+            for v in graph[u]:
+                if v not in prev and flow[u, v] < 1:
+                    prev[v] = u
+                    queue.append(v)
+        if sink not in prev:
+            return paths, set(prev)
+        v = sink
+        while prev[v] is not None:
+            u = prev[v]
+            flow[u, v] += 1
+            flow[v, u] -= 1
+            v = u
+    return limit + 1, None
+
+
+# pt1
+source, *others = graph
+for sink in others:
+    cut, side = min_cut(graph, source, sink)
+    if cut == 3:
+        print(len(side) * (len(graph) - len(side)))
         break
