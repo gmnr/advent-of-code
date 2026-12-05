@@ -111,6 +111,44 @@ def mapt(function, *sequences) -> tuple:
     return tuple(map(function, *sequences))
 
 
+def ocr(rows, check="#") -> str:
+    """Read the 6-pixel-high AoC capital letters drawn in `rows`."""
+
+    glyphs = {
+        "A": ".##. #..# #..# #### #..# #..#",
+        "B": "###. #..# ###. #..# #..# ###.",
+        "C": ".##. #..# #... #... #..# .##.",
+        "E": "#### #... ###. #... #... ####",
+        "F": "#### #... ###. #... #... #...",
+        "G": ".##. #..# #... #.## #..# .###",
+        "H": "#..# #..# #### #..# #..# #..#",
+        "J": "..## ...# ...# ...# #..# .##.",
+        "K": "#..# #.#. ##.. #.#. #.#. #..#",
+        "L": "#... #... #... #... #... ####",
+        "O": ".##. #..# #..# #..# #..# .##.",
+        "P": "###. #..# #..# ###. #... #...",
+        "R": "###. #..# #..# ###. #.#. #..#",
+        "S": ".### #... #... .##. ...# ###.",
+        "U": "#..# #..# #..# #..# #..# .##.",
+        "Y": "#...# #...# .#.#. ..#.. ..#.. ..#..",
+        "Z": "#### ...# ..#. .#.. #... ####",
+    }
+    g_letters = {
+        tuple(row.ljust(5, ".") for row in glyph.split()): letter
+        for letter, glyph in glyphs.items()
+    }
+
+    rows = ["".join("#" if c == check else "." for c in row) for row in rows]
+    width = max(len(r) for r in rows)
+    rows = [r.ljust(width, ".") for r in rows]
+    letters = []
+    for x in range(0, width, 5):
+        cell = tuple(r[x : x + 5].ljust(5, ".") for r in rows)
+        if any("#" in r for r in cell):
+            letters.append(g_letters.get(cell, "?"))
+    return "".join(letters)
+
+
 # path finding
 def bfs_search(start, end, grid, move_fn) -> int | None:
     """Breadth-first search, returns the number of steps to reach goal or None if there is no solution"""
