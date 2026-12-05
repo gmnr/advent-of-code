@@ -18,16 +18,10 @@ from math import floor
 # Part 1
 mass = [int(x) for x in data]
 fuel_req = sum([floor(x / 3) - 2 for x in mass])
-
-# same result using map
-# fuel_req = sum([*map((lambda x: math.floor(int(x) / 3) - 2), data)])
-
-# print solution
-# print(fuel_req)
+print(fuel_req)
 
 
 # Part 2
-# define a recursive function
 def recursive_fuel(mass):
     """recursively apply the mass calculation until the fuel requirement is 0"""
 

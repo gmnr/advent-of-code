@@ -66,7 +66,7 @@ def findMax(dic):
 coord = coordinates(convertToMatrix(data))
 monitor = computeDetection(coord)
 station = findMax(monitor)
-print(station, "->", len(monitor[station]))
+print(len(monitor[station]))
 
 
 # order the keys by degree and by distance
@@ -85,4 +85,4 @@ while True:
 
 # find the coordinates of the 200th element
 x, y = destruction_order[199]
-print(f"({x}, {y}) -> {x * 100 + y}")
+print(x * 100 + y)
