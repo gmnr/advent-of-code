@@ -14,7 +14,7 @@ with open("input.txt", "r") as f:
 
 import re
 from collections import defaultdict as dd
-from itertools import product
+from itertools import combinations
 
 regex = r"\d+"
 boss_stats = re.findall(regex, data)
@@ -80,43 +80,37 @@ class Shop:
         return sum(x.cost for x in items if x != None)
 
     def shopping(self):
-        picks = [x for x in self.items.values()]
-        picks = picks + [picks[-1]]
-        picks = [x + [None] for x in picks]
-        for comb in product(*picks):
-            if comb[-1] != comb[-2]:
-                yield (comb, self.get_price(comb))
+        """Every legal loadout: exactly 1 weapon, 0-1 armor, 0-2 different rings."""
+        rings = self.items["Rings"]
+        ring_sets = [()] + [(r,) for r in rings] + list(combinations(rings, 2))
+        for weapon in self.items["Weapons"]:
+            for armor in self.items["Armor"] + [None]:
+                for ring_set in ring_sets:
+                    comb = (weapon, armor, *ring_set)
+                    yield (comb, self.get_price(comb))
 
 
 def win(me, other):
     while me.hlt > 0:
-        other.hlt -= 1 if me.dmg - other.arm < 1 else me.dmg - other.arm
+        other.hlt -= max(1, me.dmg - other.arm)
         if other.hlt <= 0:
             return True
-        me.hlt -= other.dmg - me.arm
+        me.hlt -= max(1, other.dmg - me.arm)
     return False
 
 
-me = Warrior(100, 0, 0)
-boss = Warrior(*boss_stats)
 shop = Shop(items)
-combs = shop.shopping()
+cheapest_win = float("inf")
+priciest_loss = 0
+for gear, price in shop.shopping():
+    me = Warrior(100, 0, 0)
+    me.equip(gear)
+    if win(me, Warrior(*boss_stats)):
+        cheapest_win = min(cheapest_win, price)
+    else:
+        priciest_loss = max(priciest_loss, price)
+
 # pt 1
-wins = []
-for items, price in combs:
-    me.equip(items)
-    if win(me, boss):
-        wins.append(price)
-    me = Warrior(100, 0, 0)
-    boss = Warrior(*boss_stats)
-print(min(wins))
+print(cheapest_win)
 # pt 2
-combs = shop.shopping()
-loss = []
-for items, price in combs:
-    me.equip(items)
-    if not win(me, boss):
-        loss.append(price)
-    me = Warrior(100, 0, 0)
-    boss = Warrior(*boss_stats)
-print(max(loss))
+print(priciest_loss)
