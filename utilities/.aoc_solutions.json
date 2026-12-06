@@ -1290,6 +1290,15 @@
       "complete": true,
       "part1": "7968",
       "part2": "1978"
+    },
+    "05": {
+      "complete": true,
+      "part1": "20445",
+      "part2": "40091834"
+    },
+    "06": {
+      "complete": false,
+      "part1": "854"
     }
   }
 }
