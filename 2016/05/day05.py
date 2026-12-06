@@ -10,40 +10,35 @@ __license__ = "GPL"
 
 
 from utilities import advent as aoc
-import hashlib
+from hashlib import md5
+from itertools import count
 
 data = aoc.read_input()[0]
 
 
-def find_password(door):
-    password = ""
-    for i in range(10**999):
-        x = hashlib.md5(bytes(door + str(i), "utf-8")).hexdigest()
-        if x.startswith("00000"):
-            password += x[5]
-            if len(password) == 8:
-                return password
+def find_passwords(door):
+    """Both passwords in one scan over the hashes that start with 00000."""
+    base = md5(door.encode())
+    first, second = "", [None] * 8
+    for i in count():
+        h = base.copy()
+        h.update(str(i).encode())
+        d = h.digest()
+        if d[0] or d[1] or d[2] > 0x0F:
+            continue
+        sixth, seventh = d[2], d[3] >> 4
+        if len(first) < 8:
+            first += f"{sixth:x}"
+        if sixth < 8 and second[sixth] is None:
+            second[sixth] = f"{seventh:x}"
+        if len(first) == 8 and None not in second:
+            return first, "".join(second)
 
 
-def find_password_v2(door):
-    discovered = []
-    password = [False] * 8
-    for i in range(10**999):
-        x = hashlib.md5(bytes(door + str(i), "utf-8")).hexdigest()
-        if x.startswith("00000"):
-            pos = x[5]
-            if pos in "1234567890" and int(pos) < 8 and pos not in discovered:
-                val = x[6]
-                password[int(pos)] = val
-                discovered.append(pos)
-            if all(password):
-                return "".join(password)
-
+pwd1, pwd2 = find_passwords(data)
 
 # pt 1
-# pwd = find_password(data)
-# print(pwd)
+print(pwd1)
 
 # pt 2
-pwd = find_password_v2(data)
-print(pwd)
+print(pwd2)

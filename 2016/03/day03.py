@@ -31,7 +31,7 @@ for triangle in data:
 print(cnt)
 
 # pt 2
-transposed_data = list(chain.from_iterable(aoc.transpose(data)))
+transposed_data = list(chain.from_iterable(aoc.tee(data)))
 cnt = 0
 for i in range(0, len(transposed_data), 3):
     triangle = transposed_data[i : i + 3]

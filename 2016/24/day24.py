@@ -10,51 +10,54 @@ __license__ = "GPL"
 
 
 import utilities.advent as aoc
+from collections import deque
+from itertools import permutations
 
 data = aoc.read_input()
-maze = []
-to_visit = []
+maze = set()
+points = {}
 
 for y, line in enumerate(data):
     for x, char in enumerate(line):
         if char == "#":
             continue
-        else:
-            maze.append((x, y))
-
-            if char != "." and char != "0":
-                to_visit.append((x, y))
-
-            if char == "0":
-                START = (x, y)
+        maze.add((x, y))
+        if char.isdigit():
+            points[int(char)] = (x, y)
 
 
-def h(state, _):
-    _, visited = state
-    return len(to_visit) - len(visited)
+def distances_from(start):
+    """Breadth-first: steps from `start` to every open cell."""
+    dist = {start: 0}
+    frontier = deque([start])
+    while frontier:
+        curr = frontier.popleft()
+        for nxt in aoc.neighbors(curr):
+            if nxt in maze and nxt not in dist:
+                dist[nxt] = dist[curr] + 1
+                frontier.append(nxt)
+    return dist
 
 
-def h_to_start(state, _):
-    coord, visited = state
-    return len(to_visit) - len(visited) + aoc.manhattan_dist(coord, START)
+# steps between every pair of numbered points
+dist = {}
+for a, pos in points.items():
+    reach = distances_from(pos)
+    for b, other in points.items():
+        dist[a, b] = reach[other]
 
 
-def moves(state):
-    curr, visited = state
-    for next in aoc.neighbors(curr):
-        if next in maze:
-            if next in to_visit:
-                yield next, visited | frozenset({next})
-            else:
-                yield next, visited
+def shortest_route(back_home=False):
+    """Try every order of the points after 0 and keep the shortest walk."""
+    best = float("inf")
+    for order in permutations(p for p in points if p != 0):
+        route = (0, *order, 0) if back_home else (0, *order)
+        best = min(best, sum(dist[a, b] for a, b in zip(route, route[1:])))
+    return best
 
 
-# # pt 1
-initial_state = (START, frozenset())
-goal_state = (START, frozenset(to_visit))
-path = aoc.astar_search(initial_state, goal_state, moves, h)
-print(len(path) - 1)
+# pt 1
+print(shortest_route())
 
 # pt 2
-path = aoc.astar_search(initial_state, goal_state, moves, h_to_start)
-print(len(path) - 1)
+print(shortest_route(back_home=True))

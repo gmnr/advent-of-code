@@ -13,7 +13,7 @@ from utilities import advent as aoc
 from collections import Counter
 
 data = aoc.read_input()
-transposed = aoc.transpose(data)
+transposed = aoc.tee(data)
 
 # pt 1
 message = ""

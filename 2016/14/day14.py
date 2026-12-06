@@ -10,48 +10,47 @@ __license__ = "GPL"
 
 
 from utilities import advent as aoc
-from functools import lru_cache
 from hashlib import md5
 import re
 
-salt = aoc.read_input()[0].encode()
+salt = aoc.read_input()[0]
+
+THREE = re.compile(r"(.)\1\1")
+FIVE = re.compile(r"(.)\1{4}")
 
 
-@lru_cache(1001)
-def get_hash(i):
-    return md5(salt + str(i).encode()).hexdigest()
+def plain_hash(i):
+    return md5(f"{salt}{i}".encode()).hexdigest()
 
 
-def is_key(i, fn):
-    three = re.search(r"(.)\1\1", fn(i))
-    if three:
-        five = three.group(1) * 5
-        for x in range(i + 1, i + 1000):
-            if re.search(five, fn(x)):
-                return True
+def stretch_hash(i):
+    h = md5(f"{salt}{i}".encode()).hexdigest().encode()
+    for _ in range(2016):
+        h = md5(h).hexdigest().encode()
+    return h.decode()
+
+
+def index_of_64th_key(hash_fn):
+    """Hash every index once; remember its first triple and its runs of five."""
+    triples, fives = [], []
+    keys = i = 0
+    while True:
+        # make sure the hashes up to i + 1000 are known
+        while len(triples) <= i + 1000:
+            h = hash_fn(len(triples))
+            t = THREE.search(h)
+            triples.append(t.group(1) if t else None)
+            fives.append(set(FIVE.findall(h)))
+        c = triples[i]
+        if c and any(c in fives[j] for j in range(i + 1, i + 1001)):
+            keys += 1
+            if keys == 64:
+                return i
+        i += 1
 
 
 # pt 1
-keys = cnt = 0
-while keys < 64:
-    if is_key(cnt, get_hash):
-        keys += 1
-    cnt += 1
-print(cnt - 1)
-
+print(index_of_64th_key(plain_hash))
 
 # pt 2
-@lru_cache(1001)
-def stretch_hash(i):
-    hash = md5(salt + str(i).encode()).hexdigest()
-    for _ in range(2016):
-        hash = md5(hash.encode()).hexdigest()
-    return hash
-
-
-keys = cnt = 0
-while keys < 64:
-    if is_key(cnt, stretch_hash):
-        keys += 1
-    cnt += 1
-print(cnt - 1)
+print(index_of_64th_key(stretch_hash))

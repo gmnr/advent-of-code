@@ -59,5 +59,4 @@ flat = [x for el in screen for x in el]
 print(flat.count("#"))
 
 # pt 2
-for i in screen:
-    print("".join(i))
+print(aoc.ocr(screen))

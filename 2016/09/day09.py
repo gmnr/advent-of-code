@@ -64,7 +64,7 @@ def expand_recur(str):
 
 
 # pt 1
-# print(expand(data))
+print(expand(data))
 
 # pt 2
 print(expand_recur(data))

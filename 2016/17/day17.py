@@ -10,6 +10,7 @@ __license__ = "GPL"
 
 
 from utilities import advent as aoc
+from collections import deque
 from hashlib import md5
 
 
@@ -22,11 +23,6 @@ directions = [(0, "U", (0, -1)), (1, "D", (0, 1)), (2, "L", (-1, 0)), (3, "R", (
 start, target = (0, 0), (3, 3)
 
 
-def to_target(state):
-    pos, path = state
-    return aoc.manhattan_dist(pos, target)
-
-
 def moves(state):
     (x, y), path = state
     hashx = md5(bytes(s + path, "utf-8")).hexdigest()
@@ -34,6 +30,16 @@ def moves(state):
         pos2 = (x + dx, y + dy)
         if hashx[i] in openchars and pos2 in grid:
             yield (pos2, path + p)
+
+
+def shortest_search(state, target, moves):
+    """Breadth-first: the first path to reach the target is the shortest."""
+    frontier = deque([state])
+    while frontier:
+        state = (pos, path) = frontier.popleft()
+        if pos == target:
+            return path
+        frontier.extend(moves(state))
 
 
 def longest_search(state, target, moves):
@@ -49,7 +55,7 @@ def longest_search(state, target, moves):
 
 
 # pt 1
-print(aoc.astar((start, ""), to_target, moves)[-1][1])
+print(shortest_search((start, ""), target, moves))
 
 # pt 2
 print(longest_search((start, ""), target, moves))
