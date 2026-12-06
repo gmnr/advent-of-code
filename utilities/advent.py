@@ -9,10 +9,7 @@ __author__ = "gmnr"
 __license__ = "GPL"
 
 import re
-import operator
-from itertools import chain, count
-from collections import deque
-from heapq import heappop, heappush
+from itertools import chain
 from pathlib import Path
 
 
@@ -106,11 +103,6 @@ def euclidean_dist(a, b) -> float:
     return int(d) if d.is_integer() else d
 
 
-def mapt(function, *sequences) -> tuple:
-    """`map`, with the result as a tuple."""
-    return tuple(map(function, *sequences))
-
-
 def ocr(rows, check="#") -> str:
     """Read the 6-pixel-high AoC capital letters drawn in `rows`."""
 
@@ -147,63 +139,3 @@ def ocr(rows, check="#") -> str:
         if any("#" in r for r in cell):
             letters.append(g_letters.get(cell, "?"))
     return "".join(letters)
-
-
-# path finding
-def bfs_search(start, end, grid, move_fn) -> int | None:
-    """Breadth-first search, returns the number of steps to reach goal or None if there is no solution"""
-    frontier = deque([(start, 0)])
-    explored = set([start])
-
-    while frontier:
-        current, steps = frontier.popleft()
-
-        if current == end:
-            return steps
-
-        for nxt in move_fn(current):
-            if nxt not in explored and nxt in grid:
-                frontier.append((nxt, steps + 1))
-                explored.add(nxt)
-    return None
-
-
-def astar_search(start, end, move_fn, h_fn, cost_fn=lambda *_: 1):
-    """A* search: the path from start to end as a list of steps, or None.
-
-    A step counts as the goal when it equals `end` OR when h_fn(step, end) == 0,
-    so h_fn can encode goals that only match part of the state (2016/24).
-    Because of that, a constant-zero heuristic stops at `start`: for Dijkstra
-    pass a heuristic that is 0 only at the goal.
-    """
-    # the counter breaks ties on f, so steps never get compared with each other
-    tie = count()
-    frontier = [(h_fn(start, end), next(tie), start)]
-    previous = {start: None}
-    path_cost = {start: 0}
-
-    def build_path(step):
-        path = []
-        curr = step
-        while curr is not None:
-            path.append(curr)
-            curr = previous[curr]
-        return path[::-1]
-
-    while frontier:
-        f, _, step = heappop(frontier)
-
-        if h_fn(step, end) == 0 or step == end:
-            return build_path(step)
-
-        if f > path_cost[step] + h_fn(step, end):
-            continue
-
-        for next_step in move_fn(step):
-            g = path_cost[step] + cost_fn(step, next_step)
-            if next_step not in path_cost or g < path_cost[next_step]:
-                path_cost[next_step] = g
-                previous[next_step] = step
-                heappush(frontier, (g + h_fn(next_step, end), next(tie), next_step))
-
-    return None
