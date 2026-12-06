@@ -9,40 +9,31 @@ __author__ = "gmnr"
 __license__ = "GPL"
 
 
-with open("input.txt", "r") as f:
-    data = f.read().splitlines()
-
 import re
 
-regex = r"\d+"
-v_A, v_B = [int(re.findall(regex, i)[0]) for i in data]
+with open("input.txt", "r") as f:
+    v_A, v_B = map(int, re.findall(r"\d+", f.read()))
+
+M = 2147483647
 
 
-def gen(prev, factor, m=2147483647):
-    while prev:
-        prev = (prev * factor) % m
-        yield prev
+def judge(a, b, pairs, mult_a=1, mult_b=1):
+    """Count pairs whose low 16 bits match; each generator only hands over
+    values that are multiples of mult_a / mult_b."""
+    matches = 0
+    for _ in range(pairs):
+        a = a * 16807 % M
+        while a % mult_a:
+            a = a * 16807 % M
+        b = b * 48271 % M
+        while b % mult_b:
+            b = b * 48271 % M
+        matches += (a & 0xFFFF) == (b & 0xFFFF)
+    return matches
 
 
-def to_bin(num):
-    return bin(num)[-16:]
+# pt 1
+print(judge(v_A, v_B, 40_000_000))
 
-
-def compare(A, B, N):
-    return sum([to_bin(a) == to_bin(b) for (a, b, _) in zip(A, B, range(N))])
-
-
-def A(v):
-    return gen(v, 16807)
-
-
-def B(v):
-    return gen(v, 48271)
-
-
-def criteria(val, iterable):
-    return (n for n in iterable if n % val == 0)
-
-
-print(compare(A(v_A), B(v_B), 40_000_000))
-print(compare(criteria(4, A(v_A)), criteria(8, B(v_B)), 5_000_000))
+# pt 2
+print(judge(v_A, v_B, 5_000_000, 4, 8))

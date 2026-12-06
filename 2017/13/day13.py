@@ -9,44 +9,24 @@ __author__ = "gmnr"
 __license__ = "GPL"
 
 
+from itertools import count
+
 with open("input.txt", "r") as f:
     data = f.read().splitlines()
 
-from collections import defaultdict as dd
-
-
-def scan_frq(i, width):
-    return i % ((width * 2) - 2) == 0
-
-
-def build_firewall(data):
-    firewall = dd(int)
-    for l in data:
-        depth, width = [int(x) for x in l.split(": ")]
-        firewall[depth] = width
-    return firewall
-
-
-def run_simul(data, offset=0):
-    firewall = build_firewall(data)
-    m_len = int(data[-1].split(": ")[0])
-    res = []
-    for i in range(m_len + 1):
-        if firewall[i] == 0:
-            continue
-        else:
-            if scan_frq(i + offset, firewall[i]):
-                res.append((i, firewall[i]))
-    return res
-
+# a scanner of range r is back at the top every 2 * (r - 1) picoseconds
+layers = []
+for line in data:
+    depth, rng = map(int, line.split(": "))
+    layers.append((depth, rng, 2 * (rng - 1)))
 
 # pt 1
-res = run_simul(data)
-print(sum(map(lambda x: x[0] * x[1], res)))
+print(sum(depth * rng for depth, rng, period in layers if depth % period == 0))
+
 # pt 2
-off = 0
-while True:
-    if run_simul(data, off) == []:
-        print(off)
-        break
-    off += 1
+delay = next(
+    delay
+    for delay in count()
+    if all((delay + depth) % period for depth, _, period in layers)
+)
+print(delay)

@@ -2,26 +2,27 @@
 # -*- coding: utf-8 -*-
 
 """
-Advent of code day 1 solution
+Solution for day01 2017
 """
 
 __author__ = "gmnr"
 __license__ = "GPL"
-__version__ = "x.x.x"
 
-# ===========================================
-#           PART 1 SOLUTION
-# ===========================================
 
-# import statemets
-from itertools import cycle
+from utilities import performance, advent as aoc
 
-# load the content of the file in memory
-with open("input.txt", "r") as f:
-    data = f.read()
+data = aoc.read_input()[0]
 
-# define the infinite list
-rolling_list = cycle(list(data))
 
-for i in range(10000):
-    print(next(rolling_list))
+def captcha(digits, offset):
+    """Sum the digits that match the one `offset` places ahead (wrapping around)."""
+    n = len(digits)
+    return sum(int(d) for i, d in enumerate(digits) if d == digits[(i + offset) % n])
+
+
+# pt 1
+print(captcha(data, 1))
+
+# pt 2
+print(captcha(data, len(data) // 2))
+performance.report()

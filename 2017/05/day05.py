@@ -9,12 +9,13 @@ __author__ = "gmnr"
 __license__ = "GPL"
 
 
-with open("input.txt", "r") as f:
-    data = f.read().split("\n")[:-1]
-    data = [int(x) for x in data]
+from utilities import advent as aoc
+
+data = aoc.read_input()
 
 
 def part1(data):
+    data = [int(x) for x in data]
     steps = 0
     p = 0
     n = 0
@@ -29,6 +30,7 @@ def part1(data):
 
 
 def part2(data):
+    data = [int(x) for x in data]
     steps = 0
     p = 0
     n = 0

@@ -9,22 +9,29 @@ __author__ = "gmnr"
 __license__ = "GPL"
 
 
+from utilities import performance, advent as aoc
 from collections import defaultdict as dd
+import re
 
-steps = 12172063
+data = aoc.read_input(sep="\n\n")
 
 
-def machine():
-    L, R = -1, 1
-    A, B, C, D, E, F = "ABCDEF"
-    return {
-        A: [(1, R, B), (0, L, C)],
-        B: [(1, L, A), (1, R, D)],
-        C: [(0, L, B), (0, L, E)],
-        D: [(1, R, A), (0, R, B)],
-        E: [(1, L, F), (1, L, C)],
-        F: [(1, R, D), (1, R, A)],
-    }
+def blueprint(data):
+    header, *blocks = data
+    start = re.search(r"Begin in state (\w)", header).group(1)
+    steps = aoc.ints(header)[0]
+
+    machine = {}
+    for block in blocks:
+        state = re.search(r"In state (\w)", block).group(1)
+        writes = aoc.ints(block)
+        moves = [1 if m == "right" else -1 for m in re.findall(r"(left|right)", block)]
+        nexts = re.findall(r"Continue with state (\w)", block)
+        machine[state] = [
+            (writes[1], moves[0], nexts[0]),
+            (writes[3], moves[1], nexts[1]),
+        ]
+    return start, steps, machine
 
 
 def turing(machine, state, steps):
@@ -36,4 +43,7 @@ def turing(machine, state, steps):
     return sum(tape.values())
 
 
-print(turing(machine(), "A", steps))
+# pt 1
+start, steps, machine = blueprint(data)
+print(turing(machine, start, steps))
+performance.report()

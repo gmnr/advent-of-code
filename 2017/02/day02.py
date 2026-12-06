@@ -1,22 +1,30 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+
+"""
+Solution for day02 2017
+"""
+
+__author__ = "gmnr"
+__license__ = "GPL"
 
 
-import re
+from utilities import performance, advent as aoc
+from itertools import permutations
 
-# open input file
-with open("input.txt", "r") as f:
-    data = f.readlines()  # to remove the last carriage return
+data = aoc.read_input(aoc.ints)
 
 
-regex = r"\d+"
+def even_division(row):
+    """The quotient of the only two numbers in `row` that divide evenly."""
+    for a, b in permutations(row, 2):
+        if a % b == 0:
+            return a // b
 
-checksum = 0
-for line in data:
-    row = re.findall(regex, line)
 
-    # convert strings into int
-    row = [int(x) for x in row]
+# pt 1
+print(sum(max(row) - min(row) for row in data))
 
-    checksum += max(row) - min(row)
-
-print(checksum)
+# pt 2
+print(sum(even_division(row) for row in data))
+performance.report()
