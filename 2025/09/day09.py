@@ -12,17 +12,9 @@ __license__ = "GPL"
 import utilities.advent as aoc
 from itertools import combinations
 
+test = """"""
 
-test = """7,1
-11,1
-11,7
-9,7
-9,5
-2,5
-2,3
-7,3"""
-
-data = aoc.read_input(test)
+data = aoc.read_input()
 
 
 def make_rectangle(a, b):
@@ -41,5 +33,4 @@ areas = []
 for c in combinations(coord, 2):
     a, b = c
     areas.append(make_rectangle(a, b))
-print(areas)
 print(max(areas))
