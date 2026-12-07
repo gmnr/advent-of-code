@@ -27,7 +27,7 @@ test = """###############
 #S..#.....#...#
 ###############"""
 
-data = aoc.read_input(test)
+data = aoc.read_input()
 
 maze = set()
 start = end = 0

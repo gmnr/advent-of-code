@@ -11,7 +11,6 @@ __license__ = "GPL"
 
 import utilities.advent as aoc
 
-
 test = """###############
 #...#...#.....#
 #.#.#.#.#.###.#
@@ -28,7 +27,7 @@ test = """###############
 #...#...#...###
 ###############"""
 
-data = aoc.read_input(test)
+data = aoc.read_input()
 
 maze = set()
 bounds = set()
@@ -49,4 +48,3 @@ for y, line in enumerate(data):
 
 normal_path = 0
 front = [start]
-while front:

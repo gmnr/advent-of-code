@@ -11,11 +11,7 @@ __license__ = "GPL"
 
 import utilities.advent as aoc
 
-test = """1
-10
-100
-2024
-"""
+test = """"""
 
 data = aoc.read_input()
 
