@@ -23,7 +23,7 @@ from utilities.helper import (
 )
 
 PARTS = ("part1", "part2")
-MARK = {True: "✔", False: "✘", None: "·"}
+MARK = {True: "★", False: "✘", None: "·"}
 RUN_TIMEOUT = 15
 
 
