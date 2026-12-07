@@ -11,12 +11,6 @@ __license__ = "GPL"
 
 from utilities import advent as aoc
 
-test = """....#
-#..#.
-#..##
-..#..
-#...."""
-
 data = aoc.read_input()
 
 

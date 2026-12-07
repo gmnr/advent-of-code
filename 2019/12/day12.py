@@ -10,7 +10,7 @@ __license__ = "GPL"
 
 
 from itertools import combinations
-import numpy
+from math import lcm
 
 with open("input.txt", "r") as f:
     data = f.read()[:-1]
@@ -113,14 +113,12 @@ class Cluster:
     def period(self, axis):
         self.ax = axis
         n = 0
-        states = [self.__hash__()]
+        start = self.__hash__()
         while True:
             self.stepTime(axis)
-            curr = self.__hash__()
             n += 1
-            if curr in states:
+            if self.__hash__() == start:
                 break
-            states.append(curr)
         self.periods.append(n)
 
     def runStates(self):
@@ -131,7 +129,7 @@ class Cluster:
         return res
 
     def findLCM(self):
-        return numpy.lcm.reduce(self.periods)
+        return lcm(*self.periods)
 
 
 jupiter = Cluster(data)
