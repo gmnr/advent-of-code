@@ -28,7 +28,7 @@ drzm: hmdt - zczc
 hmdt: 32
 """
 
-data = aoc.read_input(test)
+data = aoc.read_input()
 
 
 def parse(data):

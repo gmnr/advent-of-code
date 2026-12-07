@@ -90,5 +90,5 @@ monkeys = parse(data)
 print(monkey_business(monkeys, 20))
 
 # pt 2
-# monkeys = parse(data)
+monkeys = parse(data)
 print(monkey_business(monkeys, 10_000, True))
