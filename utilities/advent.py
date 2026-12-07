@@ -104,9 +104,9 @@ def euclidean_dist(a, b) -> float:
 
 
 def ocr(rows, check="#") -> str:
-    """Read the 6-pixel-high AoC capital letters drawn in `rows`."""
+    """Read the AoC capital letters drawn in `rows`."""
 
-    glyphs = {
+    small = {
         "A": ".##. #..# #..# #### #..# #..#",
         "B": "###. #..# ###. #..# #..# ###.",
         "C": ".##. #..# #... #... #..# .##.",
@@ -125,8 +125,29 @@ def ocr(rows, check="#") -> str:
         "Y": "#...# #...# .#.#. ..#.. ..#.. ..#..",
         "Z": "#### ...# ..#. .#.. #... ####",
     }
+    large = {
+        "A": "..##.. .#..#. #....# #....# #....# ###### #....# #....# #....# #....#",
+        "B": "#####. #....# #....# #....# #####. #....# #....# #....# #....# #####.",
+        "C": ".####. #....# #..... #..... #..... #..... #..... #..... #....# .####.",
+        "E": "###### #..... #..... #..... #####. #..... #..... #..... #..... ######",
+        "F": "###### #..... #..... #..... #####. #..... #..... #..... #..... #.....",
+        "G": ".####. #....# #..... #..... #..... #..### #....# #....# #...## .###.#",
+        "H": "#....# #....# #....# #....# ###### #....# #....# #....# #....# #....#",
+        "J": "...### ....#. ....#. ....#. ....#. ....#. ....#. #...#. #...#. .###..",
+        "K": "#....# #...#. #..#.. #.#... ##.... ##.... #.#... #..#.. #...#. #....#",
+        "L": "#..... #..... #..... #..... #..... #..... #..... #..... #..... ######",
+        "N": "#....# ##...# ##...# #.#..# #.#..# #..#.# #..#.# #...## #...## #....#",
+        "P": "#####. #....# #....# #....# #####. #..... #..... #..... #..... #.....",
+        "R": "#####. #....# #....# #....# #####. #..#.. #...#. #...#. #....# #....#",
+        "X": "#....# #....# .#..#. .#..#. ..##.. ..##.. .#..#. .#..#. #....# #....#",
+        "Z": "###### .....# .....# ....#. ...#.. ..#... .#.... #..... #..... ######",
+    }
+    fonts = {6: (small, 5), 10: (large, 8)}
+    if len(rows) not in fonts:
+        raise ValueError(f"no font is {len(rows)} rows high (only 6 or 10)")
+    glyphs, pitch = fonts[len(rows)]
     g_letters = {
-        tuple(row.ljust(5, ".") for row in glyph.split()): letter
+        tuple(row.ljust(pitch, ".") for row in glyph.split()): letter
         for letter, glyph in glyphs.items()
     }
 
@@ -134,8 +155,8 @@ def ocr(rows, check="#") -> str:
     width = max(len(r) for r in rows)
     rows = [r.ljust(width, ".") for r in rows]
     letters = []
-    for x in range(0, width, 5):
-        cell = tuple(r[x : x + 5].ljust(5, ".") for r in rows)
+    for x in range(0, width, pitch):
+        cell = tuple(r[x : x + pitch].ljust(pitch, ".") for r in rows)
         if any("#" in r for r in cell):
             letters.append(g_letters.get(cell, "?"))
     return "".join(letters)
