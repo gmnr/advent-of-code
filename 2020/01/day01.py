@@ -9,31 +9,23 @@ __author__ = "gmnr"
 __license__ = "GPL"
 
 
+from itertools import combinations
+from math import prod
+
 with open("input.txt", "r") as f:
     data = f.read().split("\n")[:-1]
 
 numbs = [int(x) for x in data]
-numbs = sorted(numbs)
 
 
-def find2020_part1():
-    for i in range(len(numbs)):
-        for j in reversed(range(len(numbs))):
-            if numbs[i] + numbs[j] > 2500:
-                continue
-            else:
-                if numbs[i] + numbs[j] == 2500:
-                    return numbs[i] * numbs[j]
-
-
-def find2020_part2():
-    for i in range(len(numbs)):
-        for j in range(len(numbs)):
-            for k in range(len(numbs)):
-                if numbs[i] + numbs[j] + numbs[k] == 2020:
-                    return numbs[i] * numbs[j] * numbs[k]
+def find2020(n):
+    """The product of the n different entries that add up to 2020."""
+    for entries in combinations(numbs, n):
+        if sum(entries) == 2020:
+            return prod(entries)
 
 
 # part 1
-print(find2020_part1())
-print(find2020_part2())
+print(find2020(2))
+# part 2
+print(find2020(3))

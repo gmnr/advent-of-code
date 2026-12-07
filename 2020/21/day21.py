@@ -49,21 +49,19 @@ def no_allergens(recipes, poss_allergens, idx):
 recipes, poss_allergens, idx = parse_input(data)
 safe = no_allergens(recipes, poss_allergens, idx)
 print(sum(ingr in r for r in recipes for ingr in safe))
+
 # pt 2
-for ingr in safe:
-    del poss_allergens[ingr]
+candidates = {
+    aller: set.intersection(*(recipes[i] for i in ids)) for aller, ids in idx.items()
+}
 
 defined = {}
-while poss_allergens:
-    for ingr, possible in poss_allergens.items():
-        if len(possible) == 1:
-            break
-    aller = possible.pop()
+while candidates:
+    aller = next(a for a, ingrs in candidates.items() if len(ingrs) == 1)
+    ingr = candidates.pop(aller).pop()
     defined[aller] = ingr
-    del poss_allergens[ingr]
-    for ingr, possible in poss_allergens.items():
-        if aller in possible:
-            possible.remove(aller)
+    for ingrs in candidates.values():
+        ingrs.discard(ingr)
 
 confirmed_all = ",".join(map(defined.get, sorted(defined)))
 print(confirmed_all)
