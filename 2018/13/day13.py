@@ -8,8 +8,7 @@ Solution for day13 2018
 __author__ = "gmnr"
 __license__ = "GPL"
 
-from collections import defaultdict as dd, deque, Counter
-from time import sleep
+from collections import defaultdict as dd, deque
 
 with open("input.txt", "r") as f:
     data = f.read().splitlines()
@@ -27,7 +26,7 @@ class Cart:
         self.x, self.y = new_coord
 
     def __repr__(self):
-        return f"({self.x},{self.y})"
+        return f"{self.x},{self.y}"
 
 
 def parse(data):
@@ -100,8 +99,6 @@ def turn(face, corner):
 
 
 def move(cart, tracks):
-    old_coords = (cart.x, cart.y)
-
     if cart.face == ">":
         new_x, new_y = cart.x + 1, cart.y
     elif cart.face == "<":
@@ -124,36 +121,26 @@ def move(cart, tracks):
     return cart
 
 
-def collision(cart, moved_carts, referenced_carts):
-    other_carts = [
-        c for c in referenced_carts if c._id not in [x._id for x in moved_carts]
-    ]
-    moved_carts = [c for c in moved_carts if c._id != cart._id]
-    possible = moved_carts + other_carts
-    coord_possible = [(c.x, c.y) for c in possible]
-    if (cart.x, cart.y) in coord_possible:
-        print(cart)
-        return [c._id for c in referenced_carts if (c.x, c.y) == (cart.x, cart.y)]
-    return False
-
-
-def tick(carts, tracks):
-    new_carts = []
-    collisions = []
-    carts = sorted(carts, key=lambda cart: (cart.y, cart.x))
-    old_carts = carts.copy()
-    for cart in carts:
-        cart = move(cart, tracks)
-        new_carts.append(cart)
-        collisions.append(collision(cart, new_carts, old_carts))
-    collided = [x for x in collisions if bool(x)]
-    collided = [i for sub in collided for i in sub]
-    if collided:
-        new_carts = [c for c in new_carts if c._id not in collided]
-    return new_carts
+def tick(carts, tracks, crashes):
+    for cart in sorted(carts, key=lambda cart: (cart.y, cart.x)):
+        if cart not in carts:
+            continue
+        move(cart, tracks)
+        for other in carts:
+            if other is not cart and (other.x, other.y) == (cart.x, cart.y):
+                crashes.append(cart)
+                carts.remove(cart)
+                carts.remove(other)
+                break
 
 
 carts, tracks = parse(data)
+crashes = []
 while len(carts) > 1:
-    carts = tick(carts, tracks)
+    tick(carts, tracks, crashes)
+
+# pt 1
+print(crashes[0])
+
+# pt 2
 print(carts[0])

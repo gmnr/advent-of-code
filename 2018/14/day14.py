@@ -12,14 +12,32 @@ __license__ = "GPL"
 with open("input.txt", "r") as f:
     data = f.read().strip()
 
-score = "37"
-elf1 = 0
-elf2 = 1
+target = bytes(int(c) for c in data)
+BATCH = 1_000_000
 
-while data not in score[-7:]:
-    score += str(int(score[elf1]) + int(score[elf2]))
-    elf1 = (elf1 + int(score[elf1]) + 1) % len(score)
-    elf2 = (elf2 + int(score[elf2]) + 1) % len(score)
+scores = bytearray([3, 7])
+elf1, elf2 = 0, 1
+checked = 0
+while True:
+    for _ in range(BATCH):
+        a, b = scores[elf1], scores[elf2]
+        total = a + b
+        if total >= 10:
+            scores.append(1)
+            scores.append(total - 10)
+        else:
+            scores.append(total)
+        n = len(scores)
+        elf1 = (elf1 + a + 1) % n
+        elf2 = (elf2 + b + 1) % n
+    found = scores.find(target, max(0, checked - len(target)))
+    if found != -1:
+        break
+    checked = len(scores)
 
-print("Part 1:", score[int(data) : int(data) + 10])
-print("Part 2:", score.index(data))
+# pt1
+start = int(data)
+print("".join(map(str, scores[start : start + 10])))
+
+# pt2
+print(found)

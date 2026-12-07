@@ -9,77 +9,37 @@ __author__ = "gmnr"
 __license__ = "GPL"
 
 
-with open("input.txt", "r") as f:
-    data = f.read().splitlines()
+from utilities import advent as aoc
 
-import re
-from collections import namedtuple
-from operator import add, sub
+points = aoc.read_input(aoc.ints)
 
 
-def parse(data):
-    points = []
-    for line in data:
-        pos, vel = re.findall(r"<(.+?)>", line)
-        pos = tuple([int(x) for x in pos.split(", ")])
-        vel = tuple([int(x) for x in vel.split(", ")])
-        points.append((pos, vel))
-    return points
+def positions(t):
+    """Where every point is after t seconds."""
+    return {(x + vx * t, y + vy * t) for x, y, vx, vy in points}
 
 
-def apply(pos, vel, subtract=False):
-    if subtract:
-        return tuple(map(sub, pos, vel))
-    else:
-        return tuple(map(add, pos, vel))
+def box_size(t):
+    xs, ys = zip(*positions(t))
+    return max(xs) - min(xs) + max(ys) - min(ys)
 
 
-def box_size(points):
-    coords = [x[0] for x in points]
-    max_x = max(p[0] for p in coords)
-    max_y = max(p[1] for p in coords)
-    min_x = min(p[0] for p in coords)
-    min_y = min(p[1] for p in coords)
-    return max_x - min_x + max_y - min_y
+def message(t):
+    """The sky at time t, cropped to the lit points, as rows of # and ."""
+    sky = positions(t)
+    xs, ys = zip(*sky)
+    return [
+        "".join("#" if (x, y) in sky else "." for x in range(min(xs), max(xs) + 1))
+        for y in range(min(ys), max(ys) + 1)
+    ]
 
 
-def move_points(points, iterations=12_000):
-    size = {}
-    for it in range(1, iterations):
-        new_points = []
-        for i in points:
-            new_pos = apply(i[0], i[1])
-            new_points.append((new_pos, i[1]))
-        points = new_points
-        size[it] = [box_size(points), points]
-    min_size = min(size, key=lambda x: size[x][0])
-    return min_size, show(size[min_size][1])
+t = 0
+while box_size(t + 1) < box_size(t):
+    t += 1
 
+# pt 1
+print(aoc.ocr(message(t)))
 
-def show(points):
-    coords = [x[0] for x in points]
-    min_x = min(p[0] for p in coords)
-    min_y = min(p[1] for p in coords)
-
-    trasl_x = (min_x, 0)
-    trasl_y = (0, min_y)
-    wip = [apply(i, trasl_x, True) for i in coords]
-    coords = [apply(i, trasl_y, True) for i in wip]
-
-    max_x = max(p[0] for p in coords)
-    max_y = max(p[1] for p in coords)
-    empty = [[" "] * (max_x + 1) for y in range(max_y + 1)]
-
-    for y in range(len(empty)):
-        for x in range(len(empty[0]) + 1):
-            if (x, y) in coords:
-                empty[y][x] = "*"
-    for m in empty:
-        print("".join(m))
-
-
-points = parse(data)
-# pt1
-iteration, _ = move_points(points)
-# pt2
-print(iteration)
+# pt 2
+print(t)

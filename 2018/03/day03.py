@@ -14,7 +14,6 @@ with open("input.txt", "r") as f:
 
 from collections import defaultdict as dd
 from itertools import product
-import re
 
 fabric = dd(int)
 rectangles = dd(list)
@@ -45,7 +44,7 @@ print(len(overlapping_areas))
 for r in rectangles:
     overlap = False
     for c in rectangles[r]:
-        if c in overlapping_areas:
+        if fabric[c] >= 2:
             overlap = True
             break
     if not overlap:

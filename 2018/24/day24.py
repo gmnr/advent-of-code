@@ -17,7 +17,7 @@ from copy import deepcopy
 
 
 def parse(immune, infection, boost=0):
-    regex = r"(\d+) units.+?(\d+) hit points.+?(\(.+\))?.+?does (\d+) (\w+) damage.+?initiative (\d)"
+    regex = r"(\d+) units.+?(\d+) hit points.+?(\(.+\))?.+?does (\d+) (\w+) damage.+?initiative (\d+)"
 
     groups = []
     for i in immune.splitlines():
@@ -63,7 +63,7 @@ def parse(immune, infection, boost=0):
 
 def process_status(status):
     if status == None:
-        return [None], [None]  # weak, imm
+        return [None], [None]
 
     status = status.split("; ")
     if len(status) == 1:
@@ -146,7 +146,10 @@ def selection(groups):
             elif i.att_type in o.immune:
                 attack = 0
             o.dmg = attack
-        target = max(others, key=lambda x: (x.dmg, x.power))
+        target = max(others, key=lambda x: (x.dmg, x.power, x.initiative))
+        if target.dmg == 0:
+            order.append([i, None])
+            continue
         choices.remove(target)
         order.append([i, target])
 
@@ -175,4 +178,4 @@ while True:
     if all("Immune" == x.type for x in groups):
         break
     counter += 1
-print(sum(x.num for x in groups) - 37)
+print(sum(x.num for x in groups))
