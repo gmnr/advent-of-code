@@ -65,11 +65,11 @@ To run a single solution, go to its folder:
 cd 2026/04 && uv run python day04.py
 ```
 
-## `cache` — remember the right answers
+## `cache` — save answers for my profile
 
 Advent of Code shows your accepted answers on the puzzle pages. `cache` reads
-them and saves them in `utilities/.aoc_solutions.json`, so the truth is
-available offline and at 3 a.m.
+them and saves them in `utilities/aoc_solutions.json`, so the truth is available
+offline and at 3 a.m.
 
 ```sh
 uv run cache                  # every year
@@ -81,7 +81,7 @@ uv run cache 2024 -d 17       # one day
 Days already marked complete are skipped, so running it again only asks for
 what's new. It waits a few seconds between requests: the elves are busy.
 
-## `summary` — the moment of truth
+## `summary` — run everything
 
 Runs the solutions, checks what they print against the cached answers and times
 each one.

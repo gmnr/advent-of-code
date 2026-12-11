@@ -17,7 +17,7 @@ from pathlib import Path
 # path constants
 UTILS = Path(__file__).resolve().parent
 ROOT = UTILS.parent
-CACHE = UTILS / ".aoc_solutions.json"
+CACHE = UTILS / "aoc_solutions.json"
 COOKIE = UTILS / ".cookie"
 
 # requests constants
